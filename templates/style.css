@@ -30,7 +30,7 @@ h1{font-size:2rem;line-height:1.2;margin:28px 0 10px}h2{margin-top:36px}
 .years .y{display:block;font:700 1.4rem system-ui,sans-serif;color:var(--accent)}.years .s{font-size:.85rem;color:var(--muted)}
 .shots{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .shots a{display:block;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.shots img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#eee}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#eee}
 .shots span{display:block;padding:8px 10px;font:14px system-ui,sans-serif}
 .versions{padding-left:0;list-style:none}.versions>li{border-top:1px solid var(--line);padding:10px 0}
 .versions h3{margin:0;font-size:1.05rem}.versions .t{margin:4px 0}

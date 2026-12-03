@@ -380,7 +380,7 @@ def shell(title, body, depth=0, desc=""):
 Built {datetime.now().strftime('%B %-d, %Y')}.</p></footer></body></html>"""
 
 
-STYLE_V = "1"
+STYLE_V = "2"
 
 
 def plural(n, word):
