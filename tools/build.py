@@ -35,7 +35,17 @@ CSS_IMPORT = re.compile(r"""@import\s+(['"])([^'"]+)\1""", re.I)
 FONT_EXT = re.compile(r"\.(woff2?|ttf|otf|eot)(\?|#|$)", re.I)
 TRACKERS = re.compile(r"google-analytics|googletagmanager|gtag\(|_gaq|fbevents|connect\.facebook\.net|"
                       r"hotjar|statcounter|quantserve|doubleclick|clarity\.ms|hs-scripts|"
-                      r"stats\.wp\.com|pixel|matomo|piwik", re.I)
+                      r"stats\.wp\.com|pixel|matomo|piwik|trackcmp", re.I)
+# Archived copies may load only from the rebuild itself and the Wayback Machine (and the studio's own
+# visitor counter), so no copy makes a reader's browser contact the live site or a tracker.
+CSP = ("default-src 'self' https://web.archive.org https://web-static.archive.org; "
+       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://web.archive.org https://web-static.archive.org https://apollo.archive.org; "
+       "style-src 'self' 'unsafe-inline' https://web.archive.org https://web-static.archive.org; "
+       "img-src 'self' data: https://web.archive.org https://web-static.archive.org https://apollo.archive.org; "
+       "font-src 'self' data: https://web.archive.org; media-src 'self' https://web.archive.org; "
+       "frame-src 'self' https://web.archive.org; connect-src 'self' https://web.archive.org https://apollo.archive.org; "
+       "object-src 'none'; base-uri 'self'; form-action 'self'")
+VIDEO_HOST = re.compile(r"(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|sproutvideo\.com|wistia\.(com|net))$", re.I)
 EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp",
        "image/svg+xml": ".svg", "image/x-icon": ".ico", "image/vnd.microsoft.icon": ".ico",
        "text/css": ".css", "application/javascript": ".js", "application/x-javascript": ".js",
@@ -464,6 +474,21 @@ def rewrite_page(site, k, i, years, title_hint):
         if "google" in c.lower() and "analytic" in c.lower():
             c.extract()
     missing_img = "../../missing.svg"
+    # embedded video players load the video site's scripts and trackers: show a plain link instead
+    for t in soup.find_all(["iframe", "embed"]):
+        u = abs_url(base, t.get("src") or t.get("data-src") or "")
+        if u and VIDEO_HOST.search(host_of(u)):
+            t.replace_with(video_link(soup, u))
+    for t in soup.find_all(attrs={"data-settings": True}):
+        m = re.search(r'"(?:youtube|vimeo)_url":"([^"]+)"', t["data-settings"])
+        if m and t.parent is not None:
+            u = m.group(1).replace("\\/", "/")
+            if u.startswith(("https://", "http://")):
+                t.insert_after(video_link(soup, u))
+                t.decompose()
+    for t in soup.find_all(attrs={"data-column-clickable": True}):
+        u = abs_url(base, t["data-column-clickable"])
+        t["data-column-clickable"] = link_target(site, u, ts) if u else ""
     for t in soup.find_all(True):
         if t.parent is None:
             continue
@@ -532,6 +557,7 @@ def rewrite_page(site, k, i, years, title_hint):
         if m_.get("charset") or (m_.get("http-equiv") or "").lower() == "content-type":
             m_.decompose()
     head.insert(0, soup.new_tag("meta", attrs={"charset": "utf-8"}))
+    head.insert(1, soup.new_tag("meta", attrs={"http-equiv": "Content-Security-Policy", "content": CSP}))
     if i < len(site.versions[k]) - 1:
         head.append(soup.new_tag("meta", attrs={"name": "robots", "content": "noindex"}))
     bar = BeautifulSoup(bar_html(site, k, i, years), "html.parser")
@@ -549,6 +575,18 @@ def rewrite_page(site, k, i, years, title_hint):
     else:
         soup.append(bar)
     return str(soup), title
+
+
+def video_link(soup, u):
+    p = soup.new_tag("p", attrs={"class": "hbx-video",
+                                 "style": "padding:14px 16px;margin:8px 0;border:2px dashed #9aa39c;background:#f4f2ea;"
+                                          "color:#1c211e;font:15px/1.4 system-ui,sans-serif;text-align:left"})
+    p.append("A video was embedded here. ")
+    a = soup.new_tag("a", attrs={"href": u, "rel": "noopener", "style": "color:#1d5c3a"})
+    a.string = "Watch it on " + (host_of(u) or "the video site")
+    p.append(a)
+    p.append(" (leaves this archive; the video may no longer be there).")
+    return p
 
 
 def link_target(site, u, ts):
@@ -596,8 +634,10 @@ def thumb(slug, ts, depth, cls="th", alt=""):
 
 
 COMPARE_JS = open(os.path.join(TPL, "compare.js")).read() if os.path.exists(os.path.join(TPL, "compare.js")) else ""
-HISTORY_JS = """(()=>{const b=document.getElementById('only-words');if(!b)return;b.parentNode.hidden=false;
-const f=()=>{document.querySelectorAll('.versions li.code-only').forEach(l=>l.hidden=b.checked)};b.addEventListener('change',f);f();
+HISTORY_JS = """(()=>{const b=document.getElementById('only-words');if(!b)return;b.closest('.filter').hidden=false;
+const st=document.getElementById('vcount'),all=document.querySelectorAll('.versions>li');
+const f=()=>{document.querySelectorAll('.versions li.code-only').forEach(l=>l.hidden=b.checked);
+st.textContent=[...all].filter(l=>!l.hidden).length+' of '+all.length+' versions shown.'};b.addEventListener('change',f);f();
 if(location.hash){const t=document.querySelector(location.hash);if(t){t.hidden=false;t.scrollIntoView()}}})();"""
 
 
@@ -685,7 +725,8 @@ def build():
                      f'<a href="../../moved.html">See all moved addresses</a>.</p>')
         code_only = len(v) - 1 - n_words
         filt = (f'<p class="filter" hidden><label><input type="checkbox" id="only-words" checked> '
-                f'Show only versions where the words changed (hides {plural(code_only, "version")} that changed only code or layout)</label></p>'
+                f'Show only versions where the words changed (hides {plural(code_only, "version")} that changed only code or layout)</label> '
+                f'<span id="vcount" class="muted" role="status"></span></p>'
                 if code_only else "")
         body = (f'<p class="crumb"><a href="../../pages.html">All pages</a></p><h1>{esc(ttl[-1])}</h1>'
                 f'<p class="addr">{esc(v[-1]["orig"])}</p>'
@@ -758,10 +799,12 @@ def write_overview(site, info, change_months, years_list):
              f'changed more, or simply that the Wayback Machine saved more of it that month.</p>'
              f'<figure class="chart"><ol class="bars">{bars}</ol><div class="xl">{labels}</div></figure>'
              f'<h2>Every change in the words, newest first</h2>'
-             f'<p><label for="cy">Year</label> <select id="cy"><option value="">all years</option>{yopts}</select></p>'
+             f'<p><label for="cy">Year</label> <select id="cy"><option value="">all years</option>{yopts}</select> '
+             f'<span id="ccount" class="muted" role="status"></span></p>'
              f'<ul class="changes">{items}</ul>'
              f'<script>document.getElementById("cy").addEventListener("change",e=>{{const y=e.target.value;'
-             f'document.querySelectorAll(".changes li").forEach(l=>l.hidden=y&&l.dataset.y!==y)}})</script>')
+             f'let n=0;document.querySelectorAll(".changes li").forEach(l=>{{l.hidden=!!(y&&l.dataset.y!==y);n+=!l.hidden}});'
+             f'document.getElementById("ccount").textContent=n+" changes shown."}})</script>')
     with open(os.path.join(PUB, "changes.html"), "w") as f:
         f.write(shell("How the site changed", chtml, 0, current="changes.html"))
 
@@ -774,12 +817,14 @@ def write_overview(site, info, change_months, years_list):
                     f'<td class="n">{x["text_changes"]}</td><td><a href="site/{x["slug"]}/history.html">history</a></td></tr>')
     phtml = (f'<h1>All {len(info)} pages</h1><p>Every page of {SITE} with at least one good copy in the Wayback Machine. '
              f'“Versions” counts different copies; “word changes” counts the versions whose words differ from the one before.</p>'
-             f'<label for="flt">Filter</label> <input id="flt" type="search" placeholder="title or address">'
+             f'<label for="flt">Filter</label> <input id="flt" type="search" placeholder="title or address"> '
+             f'<span id="pcount" class="muted" role="status"></span>'
              f'<div class="table-wrap"><table class="pages"><thead><tr><th scope="col"><span class="sr">Picture</span></th><th scope="col">Page</th><th scope="col">Saved</th><th scope="col">Versions</th>'
              f'<th scope="col">Word changes</th><th scope="col"><span class="sr">History</span></th></tr></thead>'
              f'<tbody>{"".join(rows)}</tbody></table></div>'
              f'<script>document.getElementById("flt").addEventListener("input",e=>{{const q=e.target.value.toLowerCase();'
-             f'document.querySelectorAll(".pages tbody tr").forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))}})</script>')
+             f'let n=0;document.querySelectorAll(".pages tbody tr").forEach(r=>{{r.hidden=!!(q&&!r.textContent.toLowerCase().includes(q));n+=!r.hidden}});'
+             f'document.getElementById("pcount").textContent=n+" pages shown."}})</script>')
     with open(os.path.join(PUB, "pages.html"), "w") as f:
         f.write(shell("All pages", phtml, 0, current="pages.html"))
 

@@ -72,8 +72,8 @@ def write(site, info, stats, ycards, shell):
     body = f"""<section class="hero"><div><h1>{esc(TITLE)}</h1>
 <p class="lede">{SITE} as the Wayback Machine saved it from {fmt_date(stats['cap_first'])} to {fmt_date(stats['cap_last'])}:
 {n(stats['pages'])} pages in {n(stats['versions'])} different versions, rebuilt so you can browse it and travel through time.</p>
-<form class="qs" action="search.html" role="search"><label class="sr" for="q">Search every version</label>
-<input id="q" name="q" type="search" placeholder="Search every version of every page"><button type="submit">Search</button></form>
+<form class="qs" action="search.html" role="search"><label class="qsl" for="q">Search every version of every page</label>
+<input id="q" name="q" type="search" placeholder="a word or phrase"><button type="submit">Search</button></form>
 <div class="btns"><a class="btn" href="site/home/index.html">Open the newest copy</a>
 <a class="btn alt" href="years.html">Pick a year</a><a class="btn alt" href="changes.html">See what changed</a></div></div>
 {f'<div class="frame"><img src="shots/{newest}.jpg" alt="The home page as saved {short_date(newest)}" width="640" height="480"><p class="cap">The home page, {short_date(newest)}</p></div>' if newest else ''}</section>
