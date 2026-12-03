@@ -28,6 +28,8 @@ EXT_DIR = os.path.join(DATA, "ext")
 THUMBS = os.path.join(DATA, "thumbs")
 SITE = "thehappybody.com"
 TITLE = "The Happy Body, Rebuilt"
+DESCRIPTION = ("See thehappybody.com as it was from 2004 to today, rebuilt from web pages the Wayback Machine saved, "
+               "with every saved version of every page.")
 WB = "https://web.archive.org/web/"
 STYLE_V = "5"
 CSS_URL = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""", re.I)
@@ -607,20 +609,42 @@ NAV = [("search.html", "Search"), ("years.html", "By year"), ("changes.html", "C
        ("pages.html", "All pages"), ("moved.html", "Moved"), ("missing.html", "Not archived"), ("about.html", "About")]
 
 
+DIRECTOR = "Mark Graham"
+CLAUDE_NOTICE = (f"This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of "
+                 f"{DIRECTOR} (Internet Archive). {DIRECTOR} decided what it should be and what it should cover; "
+                 f"Claude did the research and wrote the code.")
+# The accessibility statement: only after the explorer checks pass (see security-accessibility-checks.md).
+A11Y_CHECKED = "December 2, 2026"
+A11Y_STATEMENT = (f"Meets WCAG 2.2 Level AA accessibility (and WCAG 2.1 AA and 2.0 AA), checked {A11Y_CHECKED} "
+                  f"by automated tests and manual review.")
+
+
+def last_updated():
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("America/Los_Angeles")).replace(second=0, microsecond=0)
+    return (f'Last updated <time datetime="{now.isoformat()}">'
+            f'{now.strftime("%B %-d, %Y, %-I:%M %p")} {now.tzname()}</time>')
+
+
 def shell(title, body, depth=0, desc="", head_extra="", current=""):
     up = "../" * depth
     nav = "".join(f'<a href="{up}{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc or DESCRIPTION)}">
 <link rel="stylesheet" href="{up}style.css?v={STYLE_V}">{head_extra}</head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="{up}index.html"><span class="dot" aria-hidden="true"></span>{esc(TITLE)}</a>
+<header class="top"><div class="wrap"><a class="ia" href="https://archive.org/"><img src="{up}internet-archive.png" alt="Internet Archive" width="36" height="36"></a>
+<a class="brand" href="{up}index.html"><span class="dot" aria-hidden="true"></span>{esc(TITLE)}</a>
 <nav aria-label="Explorer">{nav}</nav></div></header>
 <main id="main" class="wrap">{body}</main>
-<footer class="wrap foot"><p>A Wayback Machine Labs rebuild of <b>{SITE}</b>, made from copies in the
-<a href="https://web.archive.org/web/*/{SITE}*">Wayback Machine</a> at the Internet Archive.
-Built {datetime.now().strftime('%B %-d, %Y')}.</p></footer></body></html>"""
+<footer class="wrap foot">
+<p>A Wayback Machine Labs experiment, Internet Archive. Made from copies of <b>{SITE}</b> saved by the
+<a href="https://web.archive.org/">Wayback Machine</a>; not the official {SITE} site or a publication of The Happy Body or its creators.</p>
+<p>Feedback? <a href="mailto:info@archive.org?subject=The%20Happy%20Body%2C%20Rebuilt">Email us</a></p>
+<p>{esc(CLAUDE_NOTICE)}</p>
+<p>{A11Y_STATEMENT}</p>
+<p>{last_updated()}</p></footer></body></html>"""
 
 
 def thumb(slug, ts, depth, cls="th", alt=""):
@@ -664,7 +688,7 @@ def build():
             shutil.rmtree(os.path.join(PUB, sub), ignore_errors=True)
     for sub in ("a", "x"):
         os.makedirs(os.path.join(PUB, sub), exist_ok=True)
-    for f in ("style.css", "bar.css", "bar.js", "missing.svg"):
+    for f in ("style.css", "bar.css", "bar.js", "missing.svg", "internet-archive.png"):
         shutil.copyfile(os.path.join(TPL, f), os.path.join(PUB, f))
     keys = sorted(site.versions)
     # first pass: the words of every version, and whether they changed
@@ -749,8 +773,21 @@ def build():
             print(n, "/", len(keys), k, flush=True)
     site.ext.save()
     write_overview(site, info, change_months, years)
+    write_sitemap(info)
     print(len(keys), "pages,", sum(len(v) for v in site.versions.values()), "versions,",
           len(site.asset_files), "files,", len(site.ext.written), "outside stylesheets and fonts")
+
+
+def write_sitemap(info):
+    """sitemap.xml for web archives: the explorer pages, and each page's newest copy and history."""
+    base = "https://wayback-labs.sf.archive.org/happybody/"
+    urls = [base] + [base + p for p, _ in NAV]
+    for x in info.values():
+        urls += [f"{base}site/{x['slug']}/index.html", f"{base}site/{x['slug']}/history.html"]
+    with open(os.path.join(PUB, "sitemap.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        f.writelines(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls)
+        f.write("</urlset>\n")
 
 
 def write_overview(site, info, change_months, years_list):

@@ -138,3 +138,5 @@ main a,.addr,.changes a{overflow-wrap:anywhere}
 .qs{flex-wrap:wrap}.qsl{flex-basis:100%;font-weight:600;font-size:15px}
 .versions h2.vh{margin:0;font-size:1.08rem}
 label.qsl{display:block}
+.top .ia{display:inline-flex;align-items:center}.top .ia img{display:block;width:36px;height:36px}
+.foot p{margin:6px 0}

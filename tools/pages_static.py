@@ -1,7 +1,7 @@
 """Front page, site map, moved addresses, search, Not archived and About."""
 import csv, json, os, re, shutil
 from collections import defaultdict
-from build import PUB, ROOT, DATA, SITE, TITLE, WB, PERIODS, esc, short_date, fmt_date, day, plural, key, is_site
+from build import PUB, ROOT, DATA, SITE, TITLE, WB, PERIODS, CLAUDE_NOTICE, A11Y_STATEMENT, esc, short_date, fmt_date, day, plural, key, is_site
 
 SHOTS = os.path.join(ROOT, "templates", "shots")
 
@@ -221,38 +221,55 @@ at that moment, not that the page is gone. Form addresses (where a form sent its
 
     # ------------------------------------------------------------------ about
     body = f"""<h1>About this rebuild</h1>
-<p>This is a read-only rebuild of <b>{SITE}</b> made from copies saved by the
-<a href="https://web.archive.org/">Wayback Machine</a> at the Internet Archive. Nothing here comes from anywhere else;
-the live site was only asked whether addresses still answer, for the <a href="missing.html">Not archived</a> list.</p>
-<h2>What is here</h2>
-<ul><li>The Wayback Machine holds {n(stats['captures'])} captures of {SITE} addresses, from {fmt_date(stats['cap_first'])} to {fmt_date(stats['cap_last'])}.</li>
-<li>Every distinct copy was downloaded once, exactly as it was saved. {n(stats['pages'])} pages have at least one good copy.</li>
-<li>Each different copy of a page is a <b>version</b>. Copies that differ only in things that change on every visit
-(session numbers in links, security tokens, cache-busting numbers on file names, script settings) count as one version.
-All {n(stats['versions'])} versions are kept and can be opened.</li>
-<li>Images, stylesheets and scripts also come from the Wayback Machine; each page uses the copy saved closest to its own
-date. Fonts and stylesheets from other sites were copied from the Wayback Machine so they display; other outside files
-(such as video players) are shown from the Wayback Machine directly.</li>
-<li>Images the Wayback Machine never saved show a grey “Image not saved” box.</li></ul>
+<p>A read-only rebuild of <b>{SITE}</b>, the site of The Happy Body program, made from web pages the
+<a href="https://web.archive.org/">Wayback Machine</a> at the <a href="https://archive.org/">Internet Archive</a> saved.
+It shows every saved version of every page, so you can see how the site looked and what it said at any time,
+and it lists the addresses the site linked to that were never saved and are gone from the live web.</p>
+<h2>Who made it, and why</h2>
+<p>{esc(CLAUDE_NOTICE)} It was made to keep the whole history of a site browsable in one place, beyond its
+newest version, and to find the material it pointed to that is at risk of being lost.</p>
+<h2>Source of materials</h2>
+<p>Everything shown comes from the Wayback Machine's saved copies of {SITE}
+(<a href="https://web.archive.org/web/*/{SITE}*">every capture</a>). The live site was asked only whether
+addresses still answer, for the <a href="missing.html">Not archived</a> list. Fonts and stylesheets from other
+sites that the pages used were also taken from the Wayback Machine.</p>
+<h2>Dates covered</h2>
+<p>Captures from {fmt_date(stats['cap_first'])} to {fmt_date(stats['cap_last'])}. The first page with a good copy is from
+{fmt_date(stats['first'])}. A date here is the day the Wayback Machine saved a copy: a page may have changed at any
+time between two saved copies, and we only know it was different by the later date.</p>
+<h2>What is covered</h2>
+<p>All {n(stats['pages'])} pages of {SITE} with at least one good copy, in {n(stats['versions'])} versions, with their
+images, stylesheets and scripts ({n(stats['files'])} files), across three kinds of site: hand-built pages,
+pages served by <code>index.cfm</code>, and WordPress. The periods come from the home page's own code in each saved copy.</p>
+<h2>When the numbers were taken</h2>
+<p>The list of captures was read from the Wayback Machine on December 2, 2026; the live web was checked from
+December 2, 2026 on, as the <a href="missing.html">Not archived</a> page says. Counts change as the Wayback Machine
+saves more.</p>
+<h2>What is left out</h2>
+<ul><li>Pages and files the Wayback Machine never saved; links to them go to the Wayback Machine, which says so.
+They are listed on <a href="missing.html">Not archived</a>.</li>
+<li>Copies from 2007 to 2009 whose stylesheet and images were never saved show as plain text.</li>
+<li>Anything that needed the original server: forms, the shop, sign-in, the forum.</li>
+<li>Visitor-tracking scripts, which were removed. Embedded videos are shown as links to the video site.</li></ul>
 <h2>How to move through time</h2>
-<ul><li>The dark bar at the top of every copy says when it was saved and which version it is. The dots under it are
-all the versions of that page: gold where the words changed, hollow where only code or layout did, red for the one
-you are on. You can step to the version before or after, or jump to a year.</li>
-<li>Links inside a page open the other page’s copy saved closest to the date you are browsing at, so you stay in
-the same period as you click. The bar says so when the closest copy is more than six weeks away.</li>
-<li>“All versions &amp; changes” lists every version of a page, with what changed in its words, word by word.
-“Compare” shows any two versions side by side or one over the other with a slider.</li>
+<ul><li>The dark bar at the top of every saved copy says when it was saved and which version it is. Its dots are all
+the versions of that page: gold where the words changed, hollow where only code or layout did, red for the one you are on.
+You can step to the version before or after, or open the page as it was in a given year.</li>
+<li>Links inside a page open the other page's copy saved closest to the date you are browsing at, so you stay in the
+same period as you click. The bar says so when the closest copy is more than six weeks away.</li>
+<li>Each page's “all versions &amp; changes” lists every version, with what changed in its words. “Compare” shows any
+two versions side by side, or one over the other with a slider.</li>
 <li><a href="search.html">Search</a> covers every version. <a href="years.html">By year</a>, <a href="changes.html">Changes</a>,
 <a href="sitemap.html">Site map</a> and <a href="moved.html">Moved</a> are other ways in.</li></ul>
-<h2>What does not work</h2>
-<ul><li>Forms, the shop, sign-in and anything else that needed the original server.</li>
-<li>Links to pages or files the Wayback Machine never saved go to the Wayback Machine, which will say so.</li>
-<li>Visitor-tracking scripts were removed.</li></ul>
-<h2>A note on dates</h2>
-<p>A date here is the day the Wayback Machine saved a copy. A page may have changed at any time between two
-saved copies; we only know it was different by the later date. The periods on the front page (hand-built, <code>index.cfm</code>,
-WordPress) come from the home page’s own code in each saved copy.</p>
-<p>The code is at <a href="https://github.com/internetarchivecanada/happybody">github.com/internetarchivecanada/happybody</a>.</p>"""
+<h2>How it was built</h2>
+<p>Python read the Wayback Machine's capture index (the CDX server), downloaded each distinct copy once, read every page
+for the addresses it used, and wrote this site as static HTML, CSS and a little JavaScript. Search uses Pagefind;
+the small pictures were taken with headless Chrome.</p>
+<h2>Accessibility</h2>
+<p>{A11Y_STATEMENT} This covers the rebuild's own pages and the bar on every saved copy. The saved copies themselves are
+the original site's pages as they were, and are shown unchanged apart from the bar, so they may not meet it.</p>
+<h2>Web archives</h2>
+<p>Web archives are welcome to capture this site. If your crawler has trouble capturing it, contact info@archive.org.</p>"""
     with open(os.path.join(PUB, "about.html"), "w") as f:
         f.write(shell("About this rebuild", body, 0, current="about.html"))
 
