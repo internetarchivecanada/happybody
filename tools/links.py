@@ -254,12 +254,16 @@ def cmd_report():
         w = csv.writer(f)
         w.writerow(cols)
         w.writerows(rows)
-    lost = [r for r in rows if not r[6] and r[2] != "form" and not live_ok(r[10])]
+    lost = [r for r in rows if not r[6] and r[2] != "form" and r[12] and not live_ok(r[10])]
+    pending = [r for r in rows if not r[6] and r[2] != "form" and not r[12]]
+    with open(os.path.join(DATA, "report", "pending.txt"), "w") as f:
+        f.write(str(len(pending)))
     with open(os.path.join(DATA, "report", "not-archived-not-live.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(cols)
         w.writerows(lost)
-    print(len(rows), "addresses;", len(lost), "neither in the Wayback Machine nor answering on the live web")
+    print(len(rows), "addresses;", len(lost), "neither in the Wayback Machine nor answering on the live web;",
+          len(pending), "not yet checked on the live web")
 
 
 if __name__ == "__main__":

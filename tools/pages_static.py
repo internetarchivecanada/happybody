@@ -77,6 +77,11 @@ its words from one version to the next, or pick a year and walk the whole site a
                 '<th scope="col">Pages</th><th scope="col">Years</th><th scope="col">Wayback Machine</th>'
                 '<th scope="col">Live web</th></tr></thead><tbody>' + "".join(out) + "</tbody></table></div>")
 
+    pf = os.path.join(DATA, "report", "pending.txt")
+    pending = int(open(pf).read()) if os.path.exists(pf) else 0
+    pending_note = (f'<p class="note"><b>Still being checked:</b> {n(pending)} more addresses with no good capture in the '
+                    f'Wayback Machine have not yet been requested from the live web (one request every 10 seconds, as '
+                    f'{SITE}’s robots.txt asks). They will be added here once checked.</p>') if pending else ""
     checked = sorted({r["live_checked"][:10] for r in lost if r["live_checked"]})
     when = (checked[0] if len(checked) == 1 else f"{checked[0]} to {checked[-1]}") if checked else ""
     body = f"""<h1>Addresses not archived and not on the live web</h1>
@@ -86,7 +91,7 @@ Those with no good capture there were then requested from the live web ({esc(whe
 <p>The {n(len(lost))} below have no good capture in the Wayback Machine <em>and</em> did not answer with a page
 on the live web. “Only error pages saved” means the Wayback Machine has a capture, but it is an error
 (for example a “404 not found”). Form addresses (where a form sent its data) are left out.</p>
-<p><a href="report/not-archived-not-live.csv">Download this list (CSV)</a> ·
+{pending_note}<p><a href="report/not-archived-not-live.csv">Download this list (CSV)</a> ·
 <a href="report/all-addresses.csv">Download all {n(alln)} addresses with their results (CSV)</a></p>
 <h2>On {SITE} itself ({n(len(lost_int))})</h2>{table(lost_int)}
 <h2>On other sites ({n(len(lost_ext))})</h2>{table(lost_ext)}"""
