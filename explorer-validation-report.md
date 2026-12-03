@@ -5,10 +5,10 @@
 | Explorer | The Happy Body, Rebuilt |
 | Live | https://wayback-labs.sf.archive.org/happybody/ |
 | Repository | https://github.com/internetarchivecanada/happybody |
-| Commit checked | `a3a063ea96` |
-| Date | 2026-12-02 |
+| Commit checked | `13f3f34f34` (re-run after PR #4 added the Claude notice, Labs footer, Internet Archive logo, accessibility statement and new About page) |
+| Date | 2026-12-03 (first run 2026-12-02) |
 | Checker | explorer-checks skill 2026.11.30.1 (axe-core 4.14.1, html5lib, ruff, bandit, pip-audit, headless Chromium) |
-| Pages checked | front page, years, changes, pages, sitemap, moved, missing, search (`?q=posture`), about, two history pages; by hand: the bar on archived copies and the compare page |
+| Pages checked | front page, years, changes, pages, sitemap, moved, missing, search (`?q=posture`), about, two history pages, 404; by hand: the bar on archived copies and the compare page |
 
 Full results: [security-accessibility-checks.md](security-accessibility-checks.md).
 
