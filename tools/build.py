@@ -95,7 +95,7 @@ def norm_hash(body):
     # inline script settings change on every visit (nonces, tokens); they are not what a reader sees
     t = re.sub(r"(?is)(<script\b[^>]*>).*?</script>", r"\1</script>", t)
     t = re.sub(r"\s+", " ", t)
-    return hashlib.sha1(t.encode()).hexdigest()
+    return hashlib.sha1(t.encode(), usedforsecurity=False).hexdigest()
 
 
 def address_period(k):
@@ -155,7 +155,7 @@ class ExtCache:
                 if r.status_code == 200 and r.content:
                     ext = ".css" if kind == "css" else (FONT_EXT.search(url).group(0).rstrip("?#").lower()
                                                         if FONT_EXT.search(url) else ".font")
-                    name = hashlib.sha1(url.encode()).hexdigest()[:20] + ext
+                    name = hashlib.sha1(url.encode(), usedforsecurity=False).hexdigest()[:20] + ext
                     with open(os.path.join(EXT_DIR, name), "wb") as f:
                         f.write(r.content)
             except requests.RequestException:
