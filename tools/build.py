@@ -596,8 +596,10 @@ def thumb(slug, ts, depth, cls="th", alt=""):
 
 
 COMPARE_JS = open(os.path.join(TPL, "compare.js")).read() if os.path.exists(os.path.join(TPL, "compare.js")) else ""
-HISTORY_JS = """(()=>{const b=document.getElementById('only-words');if(!b)return;b.parentNode.hidden=false;
-const f=()=>{document.querySelectorAll('.versions li.code-only').forEach(l=>l.hidden=b.checked)};b.addEventListener('change',f);f();
+HISTORY_JS = """(()=>{const b=document.getElementById('only-words');if(!b)return;b.closest('.filter').hidden=false;
+const st=document.getElementById('vcount'),all=document.querySelectorAll('.versions>li');
+const f=()=>{document.querySelectorAll('.versions li.code-only').forEach(l=>l.hidden=b.checked);
+st.textContent=[...all].filter(l=>!l.hidden).length+' of '+all.length+' versions shown.'};b.addEventListener('change',f);f();
 if(location.hash){const t=document.querySelector(location.hash);if(t){t.hidden=false;t.scrollIntoView()}}})();"""
 
 
@@ -685,7 +687,8 @@ def build():
                      f'<a href="../../moved.html">See all moved addresses</a>.</p>')
         code_only = len(v) - 1 - n_words
         filt = (f'<p class="filter" hidden><label><input type="checkbox" id="only-words" checked> '
-                f'Show only versions where the words changed (hides {plural(code_only, "version")} that changed only code or layout)</label></p>'
+                f'Show only versions where the words changed (hides {plural(code_only, "version")} that changed only code or layout)</label> '
+                f'<span id="vcount" class="muted" role="status"></span></p>'
                 if code_only else "")
         body = (f'<p class="crumb"><a href="../../pages.html">All pages</a></p><h1>{esc(ttl[-1])}</h1>'
                 f'<p class="addr">{esc(v[-1]["orig"])}</p>'
@@ -758,10 +761,12 @@ def write_overview(site, info, change_months, years_list):
              f'changed more, or simply that the Wayback Machine saved more of it that month.</p>'
              f'<figure class="chart"><ol class="bars">{bars}</ol><div class="xl">{labels}</div></figure>'
              f'<h2>Every change in the words, newest first</h2>'
-             f'<p><label for="cy">Year</label> <select id="cy"><option value="">all years</option>{yopts}</select></p>'
+             f'<p><label for="cy">Year</label> <select id="cy"><option value="">all years</option>{yopts}</select> '
+             f'<span id="ccount" class="muted" role="status"></span></p>'
              f'<ul class="changes">{items}</ul>'
              f'<script>document.getElementById("cy").addEventListener("change",e=>{{const y=e.target.value;'
-             f'document.querySelectorAll(".changes li").forEach(l=>l.hidden=y&&l.dataset.y!==y)}})</script>')
+             f'let n=0;document.querySelectorAll(".changes li").forEach(l=>{{l.hidden=!!(y&&l.dataset.y!==y);n+=!l.hidden}});'
+             f'document.getElementById("ccount").textContent=n+" changes shown."}})</script>')
     with open(os.path.join(PUB, "changes.html"), "w") as f:
         f.write(shell("How the site changed", chtml, 0, current="changes.html"))
 
@@ -774,12 +779,14 @@ def write_overview(site, info, change_months, years_list):
                     f'<td class="n">{x["text_changes"]}</td><td><a href="site/{x["slug"]}/history.html">history</a></td></tr>')
     phtml = (f'<h1>All {len(info)} pages</h1><p>Every page of {SITE} with at least one good copy in the Wayback Machine. '
              f'“Versions” counts different copies; “word changes” counts the versions whose words differ from the one before.</p>'
-             f'<label for="flt">Filter</label> <input id="flt" type="search" placeholder="title or address">'
+             f'<label for="flt">Filter</label> <input id="flt" type="search" placeholder="title or address"> '
+             f'<span id="pcount" class="muted" role="status"></span>'
              f'<div class="table-wrap"><table class="pages"><thead><tr><th scope="col"><span class="sr">Picture</span></th><th scope="col">Page</th><th scope="col">Saved</th><th scope="col">Versions</th>'
              f'<th scope="col">Word changes</th><th scope="col"><span class="sr">History</span></th></tr></thead>'
              f'<tbody>{"".join(rows)}</tbody></table></div>'
              f'<script>document.getElementById("flt").addEventListener("input",e=>{{const q=e.target.value.toLowerCase();'
-             f'document.querySelectorAll(".pages tbody tr").forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q))}})</script>')
+             f'let n=0;document.querySelectorAll(".pages tbody tr").forEach(r=>{{r.hidden=!!(q&&!r.textContent.toLowerCase().includes(q));n+=!r.hidden}});'
+             f'document.getElementById("pcount").textContent=n+" pages shown."}})</script>')
     with open(os.path.join(PUB, "pages.html"), "w") as f:
         f.write(shell("All pages", phtml, 0, current="pages.html"))
 

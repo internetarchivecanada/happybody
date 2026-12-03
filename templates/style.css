@@ -135,3 +135,4 @@ main a,.addr,.changes a{overflow-wrap:anywhere}
 #search .pagefind-ui__search-input::placeholder{color:var(--muted);opacity:1}
 #search mark{background:var(--gold);color:#1c211e}
 .cmp:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.qs{flex-wrap:wrap}.qsl{flex-basis:100%;font-weight:600;font-size:15px}
