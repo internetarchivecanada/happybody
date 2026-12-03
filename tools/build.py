@@ -29,7 +29,7 @@ THUMBS = os.path.join(DATA, "thumbs")
 SITE = "thehappybody.com"
 TITLE = "The Happy Body, Rebuilt"
 WB = "https://web.archive.org/web/"
-STYLE_V = "4"
+STYLE_V = "5"
 CSS_URL = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)""", re.I)
 CSS_IMPORT = re.compile(r"""@import\s+(['"])([^'"]+)\1""", re.I)
 FONT_EXT = re.compile(r"\.(woff2?|ttf|otf|eot)(\?|#|$)", re.I)
@@ -450,7 +450,7 @@ def bar_html(site, k, i, years):
 <nav class="hbx-nav" aria-label="Versions of this page">{prev_}{next_}</nav>
 <button type="button" class="hbx-more" aria-expanded="false" aria-controls="hbx-x" hidden>More</button>
 <div class="hbx-x" id="hbx-x"><a href="history.html">all versions &amp; changes</a>{cmp}
-<label class="hbx-year" hidden>go to <select aria-label="Go to this page as it was in year">{opts}</select></label>
+<span class="hbx-year" hidden><label>this page in <select aria-label="Year">{opts}</select></label><button type="button" class="hbx-go">Go</button></span>
 <a href="../../search.html">search</a>
 <a class="hbx-wb" href="{WB}{r['ts']}/{esc(r['orig'])}">in the Wayback Machine</a></div></div>
 {timeline(site, v, i, slug)}<p class="hbx-at" hidden></p>
@@ -712,8 +712,8 @@ def build():
                         f'{removed:,} removed or edited)</summary><ul class="diff">{"".join(lis)}</ul></details>')
             cmp = (f'<a href="compare.html?a={v[i-1]["ts"]}&amp;b={r["ts"]}">compare with the version before</a> · ' if i else "")
             rows.append(f'<li id="v{r["ts"]}" class="{"words" if r["wc"] else "code-only"}">'
-                        f'{thumb(slug, r["ts"], 2, alt="")}<div><h3><a href="{r["ts"]}.html">{esc(span)}</a>'
-                        f' <span class="muted">version {i+1} · {plural(r["n"], "capture")}</span></h3>'
+                        f'{thumb(slug, r["ts"], 2, alt="")}<div><h2 class="vh"><a href="{r["ts"]}.html">{esc(span)}</a>'
+                        f' <span class="muted">version {i+1} · {plural(r["n"], "capture")}</span></h2>'
                         f'<p class="t">{esc(ttl[i])}</p>{what}'
                         f'<p class="small">{cmp}<a href="{WB}{r["ts"]}/{esc(r["orig"])}">open in the Wayback Machine</a></p></div></li>')
         moved = ""
