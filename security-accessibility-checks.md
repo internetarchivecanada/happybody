@@ -1,15 +1,13 @@
 # Security and accessibility checks
 
-**Status: passing.** All three checks passed on 2026-12-02 at commit `a3a063ea96`. Nothing is open. Advisory items below are optional.
-
-> The checkout's only uncommitted files were the checker's own working files (`.checks/`, `.review/`); the code checked is commit `a3a063ea96`.
+**Status: passing.** All three checks passed on 2026-12-03 at commit `13f3f34f34`. Nothing is open. Advisory items below are optional.
 
 | | |
 |---|---|
 | Explorer | https://github.com/internetarchivecanada/happybody |
-| Commit | `a3a063ea96` on `explorer-checks` |
-| Date | 2026-12-02 |
-| Pages checked | `./`, `years.html`, `changes.html`, `pages.html`, `sitemap.html`, `moved.html`, `missing.html`, `search.html?q=posture`, `about.html`, `site/home/history.html`, `site/mentors/history.html` |
+| Commit | `13f3f34f34` on `explorer-checks` |
+| Date | 2026-12-03 |
+| Pages checked | `./`, `years.html`, `changes.html`, `pages.html`, `sitemap.html`, `moved.html`, `missing.html`, `search.html?q=posture`, `about.html`, `site/home/history.html`, `site/mentors/history.html`, `404.html` |
 | Served from | https://wayback-labs.sf.archive.org/happybody/ |
 | Live site (headers) | https://wayback-labs.sf.archive.org/happybody/ |
 | Standard | WCAG 2.2 Level AA |
@@ -18,21 +16,17 @@
 | Reviewed by | Claude (claude-opus-5-5) via the explorer-checks skill |
 | Skill version | 2026.11.30.1 |
 
-## Scope
-
-The checks cover the explorer's own pages (listed above, built by `tools/build.py` and `tools/pages_static.py`), the bar the rebuild adds to every archived copy, and the compare page's own controls (the last two by hand). They do not cover the 2,869 archived copies themselves: those are thehappybody.com's original HTML as the Wayback Machine saved it, reproduced on purpose, and many fail WCAG (old menus, low contrast, fixed-width layouts). What the rebuild changes in them is checked: the added bar, the removal of trackers, embedded videos replaced by links, and a content security policy that keeps a reader's browser from contacting the live site or third parties.
-
 ## Summary
 
 | Check | Result | Must fix | Needs review | Advisory |
 |---|---|---:|---:|---:|
 | Code validity | Pass | 0 | 0 | 16 |
-| Code security | Pass | 0 | 0 | 21 |
+| Code security | Pass | 0 | 0 | 22 |
 | Accessibility (WCAG 2.2 AA) | Pass | 0 | 0 | 0 |
 
 ## Standards met
 
-Checked December 2, 2026 at commit `a3a063ea96`, on the pages listed above:
+Checked December 3, 2026 at commit `13f3f34f34`, on the pages listed above:
 
 - **WCAG 2.2 Level AA**: every Level A and AA success criterion, by automated tests and a manual review of each criterion (checklists under each check below).
 - **WCAG 2.1 Level AA** and **WCAG 2.0 Level AA**, which WCAG 2.2 includes. 4.1.1 Parsing, dropped from 2.2 but still in 2.0 and 2.1, is covered by the code validity check (no HTML parse errors, no duplicate ids).
@@ -161,7 +155,7 @@ No open items.
 
 </details>
 
-## Advisory (37)
+## Advisory (38)
 
 Optional. These items never block a pass.
 
@@ -170,8 +164,8 @@ Optional. These items never block a pass.
 | `V-145612` | validity | Multiple imports on one line | `tools/build.py:15` |  | Split imports |
 | `V-aca44c` | validity | `csv` imported but unused | `tools/build.py:15` |  | Remove unused import |
 | `V-1eb294` | validity | Module level import not at top of file | `tools/build.py:22` |  | See https://docs.astral.sh/ruff/rules/ for this rule. |
-| `V-02a316` | validity | Do not assign a `lambda` expression, use a `def` | `tools/build.py:425` |  | Rewrite `pos` as a `def` |
-| `V-098f68` | validity | f-string without any placeholders | `tools/build.py:736` |  | Remove extraneous `f` prefix |
+| `V-02a316` | validity | Do not assign a `lambda` expression, use a `def` | `tools/build.py:427` |  | Rewrite `pos` as a `def` |
+| `V-098f68` | validity | f-string without any placeholders | `tools/build.py:760` |  | Remove extraneous `f` prefix |
 | `V-845f8a` | validity | Multiple imports on one line | `tools/common.py:2` |  | Split imports |
 | `V-70cb9e` | validity | Multiple imports on one line | `tools/fetch.py:11` |  | Split imports |
 | `V-88aa68` | validity | `json` imported but unused | `tools/fetch.py:11` |  | Remove unused import: `json` |
@@ -183,7 +177,7 @@ Optional. These items never block a pass.
 | `V-155890` | validity | Multiple imports on one line | `tools/pages_static.py:2` |  | Split imports |
 | `V-14e4a9` | validity | Multiple imports on one line | `tools/shots.py:9` |  | Split imports |
 | `V-cd6bf0` | validity | Multiple imports on one line | `tools/thumbs.py:8` |  | Split imports |
-| `S-c42aee` | security | Try, Except, Pass detected. | `tools/build.py:215` |  | See https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html. If the flagged input can never come from outside (say why in the review), clear it. |
+| `S-c42aee` | security | Try, Except, Pass detected. | `tools/build.py:217` |  | See https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html. If the flagged input can never come from outside (say why in the review), clear it. |
 | `S-d66da7` | security | Try, Except, Pass detected. | `tools/links.py:140` |  | See https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html. If the flagged input can never come from outside (say why in the review), clear it. |
 | `S-62e9a6` | security | Consider possible security implications associated with the subprocess module. | `tools/shots.py:9` |  | See https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess. If the flagged input can never come from outside (say why in the review), clear it. |
 | `S-f9905c` | security | subprocess call - check for execution of untrusted input. | `tools/shots.py:47` | A05:2025 · ASVS V1 | See https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html. If the flagged input can never come from outside (say why in the review), clear it. |
@@ -204,5 +198,6 @@ Optional. These items never block a pass.
 | `S-deaf27` | security | Page contacts a third party: apollo.archive.org | `/happybody/about.html` | ASVS V3 | Every visitor's IP address and the page they are on go to this host. Serve the file from the explorer itself (fonts and libraries can be vendored), or keep it and say so in the review. |
 | `S-a1ea82` | security | Page contacts a third party: apollo.archive.org | `/happybody/site/home/history.html` | ASVS V3 | Every visitor's IP address and the page they are on go to this host. Serve the file from the explorer itself (fonts and libraries can be vendored), or keep it and say so in the review. |
 | `S-89e2c8` | security | Page contacts a third party: apollo.archive.org | `/happybody/site/mentors/history.html` | ASVS V3 | Every visitor's IP address and the page they are on go to this host. Serve the file from the explorer itself (fonts and libraries can be vendored), or keep it and say so in the review. |
+| `S-82e9d9` | security | Page contacts a third party: apollo.archive.org | `/happybody/404.html` | ASVS V3 | Every visitor's IP address and the page they are on go to this host. Serve the file from the explorer itself (fonts and libraries can be vendored), or keep it and say so in the review. |
 
-<!-- explorer-checks:state {"passing": true, "date": "2026-12-02", "commit": "a3a063ea9698e8afc2766c677c419c9d14eacda8", "open": [], "titles": {}} -->
+<!-- explorer-checks:state {"passing": true, "date": "2026-12-03", "commit": "13f3f34f34f8c4605a0f30ce047e0c9e92da3cc3", "open": [], "titles": {}} -->
