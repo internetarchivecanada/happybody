@@ -106,6 +106,37 @@ def cmd_fetch(workers=4):
     cmd_status()
 
 
+def cmd_redirects(workers=4):
+    """Where each saved redirect pointed (the Wayback Machine replays it with the target address)."""
+    import re
+    c = db()
+    c.execute("create table if not exists redir(urlkey text, ts text, original text, target text, primary key(urlkey, ts, original))")
+    todo = c.execute("""select urlkey, ts, original from cap where status in ('301','302','303','307','308')
+                        and (urlkey, ts, original) not in (select urlkey, ts, original from redir)""").fetchall()
+    c.close()
+    print(len(todo), "redirects to read", flush=True)
+
+    def one(row):
+        uk, ts, orig = row
+        try:
+            r = get(f"https://web.archive.org/web/{ts}id_/{orig}")
+            loc = r.headers.get("location", "")
+            m = re.search(r"/web/\d+[a-z_]*/(.+)$", loc)
+            target = m.group(1) if m else ("" if r.status_code != 200 else "(no redirect in copy)")
+        except Exception as e:  # noqa: BLE001
+            target = ""
+        with lock:
+            c2 = db()
+            c2.execute("insert or replace into redir values(?,?,?,?)", (uk, ts, orig, target))
+            c2.commit()
+            c2.close()
+
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(one, todo))
+    c = db()
+    print(c.execute("select count(*), sum(target!='') from redir").fetchone())
+
+
 def cmd_status():
     c = db()
     for row in c.execute("select state,count(*),sum(size) from obj group by state"):
@@ -113,4 +144,4 @@ def cmd_status():
 
 
 if __name__ == "__main__":
-    {"cdx": cmd_cdx, "fetch": cmd_fetch, "status": cmd_status}[sys.argv[1]]()
+    {"cdx": cmd_cdx, "fetch": cmd_fetch, "redirects": cmd_redirects, "status": cmd_status}[sys.argv[1]]()

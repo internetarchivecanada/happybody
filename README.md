@@ -22,7 +22,18 @@ Live: https://wayback-labs.sf.archive.org/happybody/
   - `years.html`, `changes.html`, `pages.html`, `missing.html`, `about.html`.
   Copies whose only difference is per-visit noise (session ids, nonces, `?ver=` cache-busters,
   inline script settings) count as one version.
-- `tools/shots.py` makes the home-page screenshots in `templates/shots/` (needs Chrome).
+- `tools/fetch.py redirects` reads where each saved redirect pointed (used for “Moved” and for links
+  to old addresses).
+- Fonts and stylesheets from other sites are copied from the Wayback Machine into `data/ext/` on first
+  build, so browsers will use them (they block fonts served from web.archive.org to another site).
+- The bar on every copy (`templates/bar.js`) keeps you at one date as you click: links open the other
+  page's copy closest to the date you are browsing at (`?at=YYYYMMDD`). It also has a dot timeline of
+  the page's versions, a year menu and a folding menu on phones.
+- `search.html` uses [Pagefind](https://pagefind.app/) over every version, with a Year filter:
+  `.venv/bin/python -m pagefind --site public` after a build.
+- `tools/shots.py` makes the home-page screenshots in `templates/shots/` (one per distinct look);
+  `tools/thumbs.py` makes the small pictures in `data/thumbs/` (newest version of each page and every
+  version whose words changed). Both need Chrome and ImageMagick and `public/` served over HTTP.
 
 ## Run
 
@@ -31,7 +42,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python tools/fetch.py cdx && .venv/bin/python tools/fetch.py fetch
 .venv/bin/python tools/links.py extract && .venv/bin/python tools/links.py wayback
 .venv/bin/python tools/links.py live && .venv/bin/python tools/links.py report
-.venv/bin/python tools/build.py
+.venv/bin/python tools/fetch.py redirects
+.venv/bin/python tools/build.py && .venv/bin/python -m pagefind --site public
 ```
 
 On the studio this is a static tile: `/opt/services/happybody` is a checkout of this repo;

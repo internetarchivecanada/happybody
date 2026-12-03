@@ -1,3 +1,4 @@
 requests
 beautifulsoup4
 lxml
+pagefind[bin]==1.6.0
