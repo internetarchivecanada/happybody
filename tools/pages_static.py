@@ -164,11 +164,15 @@ copies from 2007 to 2009 are left out because their stylesheet and images were n
     # ------------------------------------------------------------------ search
     body = (f'<h1>Search every version</h1><p>Every word of all {n(stats["versions"])} versions of every page. '
             f'Results show each version’s date; use Year to narrow them. The same words often appear in many versions '
-            f'of a page.</p><div id="search"></div>'
+            f'of a page.</p><label for="pf-q" class="qsl">Search every version of every page</label>'
+            f'<p id="scount" class="sr" role="status"></p><div id="search"></div>'
             f'<noscript><p>Search needs JavaScript. You can still browse <a href="pages.html">all pages</a>.</p></noscript>'
             f'<script src="pagefind/pagefind-ui.js"></script><script>'
             f'window.addEventListener("DOMContentLoaded",()=>{{const ui=new PagefindUI({{element:"#search",showSubResults:false,'
             f'showImages:false,resetStyles:false,translations:{{placeholder:"Search every version"}}}});'
+            f'const inp=document.querySelector(".pagefind-ui__search-input");if(inp)inp.id="pf-q";'
+            f'const st=document.getElementById("scount");new MutationObserver(()=>{{const i=document.querySelector(".pagefind-ui__search-input");if(i&&!i.id)i.id="pf-q";const m=document.querySelector(".pagefind-ui__message");'
+            f'if(m&&st.textContent!==m.textContent)st.textContent=m.textContent}}).observe(document.getElementById("search"),{{subtree:true,childList:true,characterData:true}});'
             f'const q=new URLSearchParams(location.search).get("q");if(q)ui.triggerSearch(q)}})</script>')
     with open(os.path.join(PUB, "search.html"), "w") as f:
         f.write(shell("Search every version", body, 0, head_extra='<link rel="stylesheet" href="pagefind/pagefind-ui.css">',

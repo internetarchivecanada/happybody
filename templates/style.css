@@ -136,3 +136,5 @@ main a,.addr,.changes a{overflow-wrap:anywhere}
 #search mark{background:var(--gold);color:#1c211e}
 .cmp:focus-within{outline:3px solid var(--gold);outline-offset:3px}
 .qs{flex-wrap:wrap}.qsl{flex-basis:100%;font-weight:600;font-size:15px}
+.versions h2.vh{margin:0;font-size:1.08rem}
+label.qsl{display:block}

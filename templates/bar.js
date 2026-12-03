@@ -40,8 +40,8 @@
   // go to this page as it was in a year
   const yl = bar.querySelector(".hbx-year");
   yl.hidden = false;
-  yl.querySelector("select").addEventListener("change", e => {
-    const y = e.target.value + "0701";
+  yl.querySelector(".hbx-go").addEventListener("click", () => {
+    const y = yl.querySelector("select").value + "0701";
     when(() => { location.href = near((V && V[slug]) || [ts], y) + ".html?at=" + y; });
   });
 
