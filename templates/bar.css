@@ -34,3 +34,6 @@
 #hbx-bar.hbx-open .hbx-tl{display:block}
 }
 @media print{#hbx-bar{display:none}}
+/* tap targets at least 24 px tall */
+#hbx-bar .hbx-x a,#hbx-bar .hbx-nav a,#hbx-bar select,#hbx-bar button{min-height:24px;display:inline-flex;align-items:center}
+#hbx-bar .hbx-x{gap:6px 18px}

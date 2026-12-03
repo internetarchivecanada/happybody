@@ -115,3 +115,23 @@ main:has(.cmp){max-width:none}
 [hidden]{display:none!important}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;scroll-snap-type:none}
 .looks li{flex:none}
+
+/* narrow screens: nothing should make the page scroll sideways at 320 px */
+main{overflow-wrap:break-word}
+main a,.addr,.changes a{overflow-wrap:anywhere}
+.smap ul{columns:2 240px}
+.cmp-pick label{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;max-width:100%}
+.cmp-pick select{max-width:100%;min-width:0}
+.cmp iframe:focus{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:600px){
+  .xl span:nth-child(even){display:none}
+  .pages td.thc,.pages th:first-child{display:none}
+  .pages{table-layout:fixed}
+  .pages th:nth-child(2),.pages td:nth-child(2){width:46%}
+  .pages th,.pages td{padding:6px 4px;font-size:14px}
+}
+/* search box and highlights, both colour schemes */
+#search .pagefind-ui__search-input{color:var(--fg);background:var(--card)}
+#search .pagefind-ui__search-input::placeholder{color:var(--muted);opacity:1}
+#search mark{background:var(--gold);color:#1c211e}
+.cmp:focus-within{outline:3px solid var(--gold);outline-offset:3px}
