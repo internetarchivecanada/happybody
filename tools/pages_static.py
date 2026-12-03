@@ -1,5 +1,5 @@
 """Front page, About and Not-archived pages."""
-import csv, html, os, shutil
+import csv, html, json, os, shutil
 from datetime import datetime
 from build import PUB, ROOT, DATA, SITE, TITLE, WB, esc, short_date, fmt_date
 
@@ -24,15 +24,17 @@ def live_words(st, final, checked):
 def write(site, info, stats, ycards, shell):
     # screenshots of the home page through the years (made by tools/shots.py, kept in the repo)
     shots, files = [], []
-    if os.path.isdir(SHOTS):
+    sj = os.path.join(SHOTS, "shots.json")
+    if os.path.exists(sj):
         os.makedirs(os.path.join(PUB, "shots"), exist_ok=True)
-        for f in sorted(os.listdir(SHOTS)):
-            if f.endswith(".jpg") and f[:14].isdigit():
-                shutil.copyfile(os.path.join(SHOTS, f), os.path.join(PUB, "shots", f))
-                ts = f[:14]
-                files.append(f)
-                shots.append(f'<li><a href="site/home/{ts}.html"><img src="shots/{f}" alt="The home page as saved {short_date(ts)}" loading="lazy" width="640" height="480">'
-                             f'<span>{short_date(ts)}</span></a></li>')
+        for s in json.load(open(sj)):
+            ts, until = s["ts"], s["until"]
+            f = ts + ".jpg"
+            shutil.copyfile(os.path.join(SHOTS, f), os.path.join(PUB, "shots", f))
+            files.append(f)
+            when = short_date(ts) if until[:4] == ts[:4] else f"{short_date(ts)}; same look in {until[:4]}"
+            shots.append(f'<li><a href="site/home/{ts}.html"><img src="shots/{f}" alt="The home page as saved {short_date(ts)}" loading="lazy" width="640" height="480">'
+                         f'<span>{when}</span></a></li>')
     rep = os.path.join(DATA, "report", "not-archived-not-live.csv")
     lost = list(csv.DictReader(open(rep))) if os.path.exists(rep) else []
     allrep = os.path.join(DATA, "report", "all-addresses.csv")
@@ -53,7 +55,7 @@ its words from one version to the next, or pick a year and walk the whole site a
 <li><b>{n(stats['pages'])}</b>pages with a good copy</li><li><b>{n(stats['versions'])}</b>page versions</li>
 <li><b>{n(stats['files'])}</b>images, stylesheets and other files</li>
 <li><b>{n(len(lost))}</b><a href="missing.html">addresses neither archived nor live</a></li></ul>
-{('<h2>The home page over the years</h2><ul class="shots">' + ''.join(shots) + '</ul>') if shots else ''}
+{('<h2>The home page over the years</h2><p>Each picture is a different look of the home page, from a copy whose stylesheets and images were all saved. Copies from 2007 to 2009 are left out: their stylesheet and images were never saved, so they show as plain text.</p><ul class="shots">' + ''.join(shots) + '</ul>') if shots else ''}
 <h2>Walk the site in a given year</h2><ul class="years">{''.join(ycards)}</ul>"""
     with open(os.path.join(PUB, "index.html"), "w") as f:
         f.write(shell(TITLE, body, 0, f"{SITE} rebuilt from the Wayback Machine, with every version of every page."))
